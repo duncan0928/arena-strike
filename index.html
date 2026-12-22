@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8">
+    <title>ARENA STRIKE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <style>
+         :root {
+            --fg: #fff;
+            --ok: #78ffa0;
+            --bg: #0f121c;
+            --warn: #ffdc5a;
+            --bad: #ff4646;
+            --ov: rgba(8, 10, 18, .82)
+        }
+        
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: var(--bg);
+            color: var(--fg);
+            overflow: hidden;
+            font-family: system-ui, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif
+        }
+        
+        canvas {
+            display: block
+        }
+        
+        html,
+        body {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none
+        }
+        
+        #ov {
+            touch-action: pan-y;
+            z-index: 10
+        }
+        
+        .tb {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .18);
+            border: 2px solid rgba(255, 255, 255, .5);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            z-index: 6;
+            touch-action: none
+        }
+        
+        .tb.on {
+            background: rgba(120, 255, 160, .4)
+        }
+        
+        #tl {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 58%;
+            height: 100%;
+            z-index: 4
+        }
+        
+        #tjz {
+            position: fixed;
+            left: 0;
+            bottom: 0;
+            width: 42%;
+            height: 100%;
+            z-index: 4
+        }
+        
+        #jb {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .12);
+            border: 2px solid rgba(255, 255, 255, .4);
+            display: none;
+            z-index: 5;
+            pointer-events: none
+        }
+        
+        #jk {
+            position: absolute;
+            left: 35px;
+            top: 35px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .5)
+        }
+        
+        @media (pointer:coarse) {
+            #help {
+                display: none
+            }
+        }
+        
+        #rot {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: #000;
+            color: #fff;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px
+        }
+        
+        @media (pointer:coarse) and (orientation:portrait) {
+            #rot {
+                display: flex
+            }
+        }
+        
+        .h {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 700;
+            text-shadow: 0 1px 4px #000
+        }
+        
+        #hp {
+            left: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            font-size: 26px;
+            color: var(--ok)
+        }
+        
+        #ammo {
+            right: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            font-size: 26px
+        }
+        
+        #top {
+            top: calc(10px + env(safe-area-inset-top, 0px));
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 16px
+        }
+        
+        #help {
+            left: 12px;
+            top: calc(34px + env(safe-area-inset-top, 0px));
+            font-size: 12px;
+            font-weight: 400;
+            opacity: .7;
+            line-height: 1.5
+        }
+        
+        #ban {
+            top: 22%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 48px;
+            color: var(--warn)
+        }
+        
+        #xh,
+        #hm {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 0;
+            height: 0;
+            pointer-events: none
+        }
+        
+        #xh i {
+            position: absolute;
+            background: #00ffa0;
+            box-shadow: 0 0 2px #000;
+            border-radius: 50%
+        }
+        
+        #hm i {
+            position: absolute;
+            width: 22px;
+            height: 3px;
+            left: -11px;
+            top: -1.5px;
+            background: #fff;
+            display: none
+        }
+        
+        #dmg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: #f00;
+            opacity: 0
+        }
+        
+        .ind {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 46px;
+            height: 9px;
+            margin: -4px -23px;
+            background: var(--bad);
+            border-radius: 3px;
+            pointer-events: none
+        }
+        
+        #ov {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: safe center;
+            overflow-y: auto;
+            background: var(--ov);
+            text-align: center;
+            cursor: pointer;
+            line-height: 1.7
+        }
+        
+        #ov h1 {
+            font-size: 44px;
+            margin: 0 0 8px;
+            letter-spacing: 4px
+        }
+        
+        #ov p {
+            margin: 2px 0;
+            font-size: 15px;
+            opacity: .9
+        }
+        
+        #sel,
+        .sel2 {
+            display: flex;
+            gap: 10px;
+            margin: 18px 12px 6px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+        
+        .sel2 {
+            margin: 6px 12px
+        }
+        
+        .lb {
+            margin: 8px 0 0;
+            font-size: 13px;
+            opacity: .7
+        }
+        
+        .wc {
+            background: rgba(255, 255, 255, .08);
+            color: var(--fg);
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-radius: 8px;
+            padding: 10px 14px;
+            width: 150px;
+            cursor: pointer;
+            font: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 4px
+        }
+        
+        #sens {
+            margin-top: 12px;
+            font-size: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center
+        }
+        
+        #mp {
+            margin-top: 14px
+        }
+        
+        #mp input {
+            background: rgba(255, 255, 255, .1);
+            color: var(--fg);
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 6px;
+            padding: 8px;
+            margin: 4px;
+            width: 120px;
+            font: inherit
+        }
+        
+        #mpm {
+            font-size: 13px;
+            margin-top: 6px;
+            max-width: 360px
+        }
+        
+        #hb {
+            position: fixed;
+            top: calc(36px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            width: min(340px, 60vw);
+            transform: translateX(-50%);
+            height: 16px;
+            background: rgba(0, 0, 0, .55);
+            border: 1px solid rgba(255, 255, 255, .4);
+            border-radius: 4px;
+            overflow: hidden;
+            pointer-events: none
+        }
+        
+        #hbf {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+            background: #3c3
+        }
+        
+        #hbs {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 4px;
+            background: #5ab4ff;
+            width: 100%
+        }
+        
+        #hbt {
+            position: absolute;
+            inset: 0;
+            text-align: center;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 700;
+            text-shadow: 0 1px 2px #000
+        }
+        
+        .wc b {
+            font-size: 18px
+        }
+        
+        .wc span {
+            font-size: 12px;
+            opacity: .8;
+            line-height: 1.4
+        }
+        
+        .wc.on {
+            border-color: var(--ok);
+            background: rgba(120, 255, 160, .15)
+        }
+        
+        #sc {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 0, transparent 28vmin, #000 28.4vmin)
+        }
+        
+        #sc::before,
+        #sc::after {
+            content: '';
+            position: absolute;
+            background: #000
+        }
+        
+        #sc::before {
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px
+        }
+        
+        #sc::after {
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px
+        }
+    </style>
+</head>
+
+<body>
+    <div id="top" class="h"></div>
+    <div id="hb">
+        <div id="hbf"></div>
+        <div id="hbs"></div>
+        <div id="hbt"></div>
+    </div>
+    <div id="hp" class="h"></div>
+    <div id="ammo" class="h"></div>
+    <div id="help" class="h">WASD 移動 · Shift 靜步 · Ctrl/C 蹲 · Space 跳<br>左鍵 射擊 · 右鍵 開鏡 · R 換彈 · 1/2/3 換武器<br>Esc 暫停 · 方向鍵 可轉視角</div>
+    <div id="sb" class="h" style="top:calc(34px + env(safe-area-inset-top,0px));right:14px;font-size:13px;white-space:pre;text-align:right;line-height:1.5"></div>
+    <div id="ban" class="h"></div>
+    <div id="xh"><i></i><i></i><i></i><i></i></div>
+    <div id="hm"><i style="transform:rotate(45deg)"></i><i style="transform:rotate(-45deg)"></i></div>
+    <div id="dmg"></div>
+    <div id="sc" style="display:none"></div>
+    <div id="mm" style="position:fixed;left:12px;top:100px;width:160px;height:160px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.5);background:rgba(10,14,22,.65);pointer-events:none"><canvas id="mmc" width="160" height="160"></canvas></div>
+    <div id="ov">
+        <h1>ARENA STRIKE</h1>
+        <p id="ovt">選擇主武器，然後點擊畫面開始</p>
+        <div id="sel"></div>
+        <p class="lb">地圖</p>
+        <div id="msel" class="sel2"></div>
+        <p class="lb">電腦強度（單人模式）</p>
+        <div id="dsel" class="sel2"></div>
+        <div id="sens">靈敏度 <input type="range" id="sv" min="0.2" max="3" step="0.05" value="1"><span id="svn">1.00</span></div>
+        <div id="mp"><button id="mpb" class="wc" style="width:auto">連線對戰（與朋友）</button>
+            <div id="mpp" style="display:none"><input id="mpn" maxlength="12" placeholder="暱稱"><input id="mpc" maxlength="8" placeholder="房間代碼"><button id="mpg" class="wc" style="width:auto;display:inline-block">進入房間</button>
+                <p id="mpm"></p>
+                <p style="font-size:12px;opacity:.7">沒有房間的話就是建立，將代碼告訴朋友，讓他輸入相同代碼即可</p>
+            </div><button id="mpl" class="wc" style="width:auto;display:none">離開連線，回單人模式</button></div>
+        <p style="margin-top:14px">敵人會從四面八方圍攻，打爆頭一槍斃命</p>
+        <p>注意：Ctrl+W 會關閉分頁，蹲下請改用 C 鍵</p>
+    </div>
+    <div id="rot">請把手機橫過來玩</div>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script>
+        // ====== 連線對戰設定：把 Firebase 主控台給你的 firebaseConfig 貼在這裡 ======
+        const firebaseConfig = {
+            apiKey: "AIzaSyCfYdF1ebyteKMzplEVPxlEzuBXrKZppyM",
+            authDomain: "arena-strike-6f987.firebaseapp.com",
+            databaseURL: "https://arena-strike-6f987-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "arena-strike-6f987",
+            storageBucket: "arena-strike-6f987.firebasestorage.app",
+            messagingSenderId: "1027138263115",
+            appId: "1:1027138263115:web:193c4bdaf44151eb24d5ce",
+            measurementId: "G-R93TTSMQW2"
+        };
+        // ====== 以下不用改：用 Firebase Realtime Database 做玩家同步 ======
+        function fbRoom() {
+            const c = FIREBASE_CONFIG;
+            if (!window.firebase || !c.databaseURL || c.databaseURL.indexOf('貼上') >= 0) return null;
+            if (!firebase.apps.length) firebase.initializeApp(c);
+            const db = firebase.database();
+            return {
+                join: async name => {
+                    const base = db.ref('rooms/' + name + '/players'),
+                        me = base.push(),
+                        id = me.key;
+                    let cache = {};
+                    const mine = {};
+                    await me.set({
+                        t: firebase.database.ServerValue.TIMESTAMP
+                    }); // 沒有權限或設定錯誤會在這裡丟出錯誤
+                    me.onDisconnect().remove(); // 關掉網頁就自動離開房間
+                    const cb = base.on('value', s => {
+                        cache = s.val() || {}
+                    });
+                    return {
+                        presence(patch) {
+                            Object.assign(mine, patch);
+                            return me.update(patch)
+                        },
+                        peers() {
+                            const a = [{
+                                isMe: true,
+                                sameTab: true,
+                                peer: id,
+                                presence: mine
+                            }];
+                            for (const k in cache)
+                                if (k !== id) a.push({
+                                    isMe: false,
+                                    sameTab: false,
+                                    peer: k,
+                                    presence: cache[k]
+                                });
+                            return a
+                        },
+                        async leave() {
+                            base.off('value', cb);
+                            me.onDisconnect().cancel();
+                            await me.remove()
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const $ = id => document.getElementById(id),
+            A = 70,
+            clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+            lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+        const scene = new THREE.Scene(); {
+            const c = document.createElement('canvas');
+            c.width = 2;
+            c.height = 256;
+            const g = c.getContext('2d'),
+                gr = g.createLinearGradient(0, 0, 0, 256);
+            gr.addColorStop(0, '#3f7cc4');
+            gr.addColorStop(.55, '#9fc3e6');
+            gr.addColorStop(1, '#d6e4f0');
+            g.fillStyle = gr;
+            g.fillRect(0, 0, 2, 256);
+            scene.background = new THREE.CanvasTexture(c)
+        }
+        scene.fog = new THREE.Fog(0xc9dcee, 35, 150);
+        const cam = new THREE.PerspectiveCamera(90, innerWidth / innerHeight, .05, 200);
+        cam.rotation.order = 'YXZ';
+        scene.add(cam);
+        const ren = new THREE.WebGLRenderer({
+            antialias: true
+        });
+        ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+        ren.shadowMap.enabled = true;
+        ren.setSize(innerWidth, innerHeight);
+        document.body.appendChild(ren.domElement);
+        scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x6a6a60, .85));
+        const sun = new THREE.DirectionalLight(0xfff1d6, .95);
+        sun.position.set(25, 45, 15);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048); {
+            const sc = sun.shadow.camera;
+            sc.left = sc.bottom = -55;
+            sc.right = sc.top = 55;
+            sc.near = 1;
+            sc.far = 130
+        }
+        scene.add(sun);
+        addEventListener('resize', () => {
+            cam.aspect = innerWidth / innerHeight;
+            cam.updateProjectionMatrix();
+            ren.setSize(innerWidth, innerHeight)
+        });
+
+        function gridTex(rep) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 64;
+            const g = c.getContext('2d');
+            g.fillStyle = '#fff';
+            g.fillRect(0, 0, 64, 64);
+            g.strokeStyle = '#aab';
+            g.lineWidth = 3;
+            g.strokeRect(0, 0, 64, 64);
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            t.repeat.set(rep, rep);
+            return t
+        }
+        const gnd = new THREE.Mesh(new THREE.PlaneGeometry(A * 2, A * 2), new THREE.MeshLambertMaterial({
+            map: tex('#80848c', 'slab', 35)
+        }));
+        gnd.rotation.x = -Math.PI / 2;
+        gnd.receiveShadow = true;
+        scene.add(gnd);
+        const solids = [],
+            obs = [];
+        [
+            [0, A, A * 2 + 2, 2],
+            [0, -A, A * 2 + 2, 2],
+            [A, 0, 2, A * 2 + 2],
+            [-A, 0, 2, A * 2 + 2]
+        ].forEach(([x, z, w, d]) => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, 10, d), new THREE.MeshLambertMaterial({
+                color: 0x8e9299
+            }));
+            m.position.set(x, 5, z);
+            scene.add(m);
+            solids.push(m)
+        });
+
+        function tex(base, kind, rep) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 128;
+            const g = c.getContext('2d');
+            g.fillStyle = base;
+            g.fillRect(0, 0, 128, 128);
+            for (let i = 0; i < 1800; i++) {
+                g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.06)';
+                g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2)
+            }
+            g.strokeStyle = 'rgba(0,0,0,.35)';
+            g.lineWidth = 2;
+            if (kind == 'brick') {
+                for (let r = 0; r < 8; r++) {
+                    g.beginPath();
+                    g.moveTo(0, r * 16);
+                    g.lineTo(128, r * 16);
+                    g.stroke();
+                    for (let k = 0; k < 4; k++) {
+                        const x = k * 32 + (r % 2 ? 16 : 0);
+                        g.beginPath();
+                        g.moveTo(x, r * 16);
+                        g.lineTo(x, r * 16 + 16);
+                        g.stroke()
+                    }
+                }
+            } else g.strokeRect(1, 1, 126, 126);
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            t.repeat.set(rep, rep);
+            t.anisotropy = 4;
+            return t
+        }
+        const mapObjs = [],
+            boxes = [],
+            brick = tex('#b9735c', 'brick', 1),
+            conc = tex('#aeb2b8', 'slab', 1),
+            SD = [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1]
+            ];
+
+        function addBox(x, z, w, d, y0, y1, col, map) {
+            let mp = null;
+            if (map) {
+                mp = map.clone();
+                mp.needsUpdate = true;
+                mp.repeat.set(Math.max(w, d) / 3, (y1 - y0) / 3)
+            }
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, y1 - y0, d), new THREE.MeshLambertMaterial({
+                color: col,
+                map: mp
+            }));
+            m.position.set(x, (y0 + y1) / 2, z);
+            m.castShadow = m.receiveShadow = true;
+            scene.add(m);
+            solids.push(m);
+            mapObjs.push(m);
+            boxes.push({
+                x,
+                z,
+                hx: w / 2,
+                hz: d / 2,
+                y0,
+                y1
+            });
+            if (y0 < 1.2 && y1 > .4) obs.push([x, z, w / 2, d / 2])
+        }
+
+        function building(x, z, w, d, st, dr, wi, col) {
+            const H = 3.5,
+                T = .4;
+            for (let s = 0; s < 4; s++) {
+                const n = SD[s],
+                    tt = [-n[1], n[0]],
+                    hn = (s < 2 ? w : d) / 2,
+                    L = s < 2 ? d : w - 2 * T,
+                    o = s == dr ? [-1.1, 1.1, 0, 2.4] : s == wi ? [-1.3, 1.3, 1, 2.3] : null;
+                const seg = (u0, u1, y0, y1) => {
+                    if (u1 - u0 < .05 || y1 - y0 < .05) return;
+                    const um = (u0 + u1) / 2,
+                        len = u1 - u0,
+                        vx = hn - T / 2;
+                    addBox(x + tt[0] * um + n[0] * vx, z + tt[1] * um + n[1] * vx, Math.abs(tt[0]) * len + Math.abs(n[0]) * T, Math.abs(tt[1]) * len + Math.abs(n[1]) * T, y0, y1, col, brick)
+                };
+                if (!o) seg(-L / 2, L / 2, 0, H);
+                else {
+                    seg(-L / 2, o[0], 0, H);
+                    seg(o[1], L / 2, 0, H);
+                    seg(o[0], o[1], 0, o[2]);
+                    seg(o[0], o[1], o[3], H)
+                }
+            }
+            addBox(x, z, w, d, H, H + .3, 0x9a9da3, conc);
+            for (let s = 0; s < 4; s++) {
+                if (s == st) continue;
+                const n = SD[s],
+                    tt = [-n[1], n[0]],
+                    hn = (s < 2 ? w : d) / 2,
+                    L = s < 2 ? d : w - .6,
+                    vx = hn - .15;
+                addBox(x + n[0] * vx, z + n[1] * vx, Math.abs(tt[0]) * L + Math.abs(n[0]) * .3, Math.abs(tt[1]) * L + Math.abs(n[1]) * .3, H + .3, H + 1.2, 0xb0b3b9, conc)
+            } {
+                const n = SD[st],
+                    tt = [-n[1], n[0]],
+                    hn = (st < 2 ? w : d) / 2;
+                for (let k = 0; k < 7; k++) {
+                    const dist = hn + (k + .5) * .9;
+                    addBox(x + n[0] * dist, z + n[1] * dist, Math.abs(n[0]) * .9 + Math.abs(tt[0]) * 2.2, Math.abs(n[1]) * .9 + Math.abs(tt[1]) * 2.2, 0, (7 - k) * .5, 0xb4b8be, conc)
+                }
+            }
+        }
+
+        function mapCity() {
+            [
+                [-22, -20, 12, 9, 0, 2, 3, 0xffffff],
+                [22, -22, 10, 10, 1, 2, 0, 0xe6d4c4],
+                [-24, 18, 10, 12, 0, 3, 1, 0xd8d8e4],
+                [24, 20, 12, 9, 1, 3, 2, 0xffffff],
+                [0, -33, 14, 7, 2, 0, 1, 0xeadcd0],
+                [0, 33, 14, 7, 3, 0, 1, 0xdcdce8]
+            ].forEach(b => building(...b));
+            [
+                [-9, -9, 0, 0xb83232],
+                [10, -11, 1, 0x2f5fb8],
+                [-10, 11, 1, 0xd8d8d8],
+                [11, 8, 0, 0x2a8a4a],
+                [14, -1, 1, 0x222222],
+                [-14, -3, 0, 0xc8a020]
+            ].forEach(([x, z, r, c]) => {
+                addBox(x, z, r ? 2 : 4.4, r ? 4.4 : 2, .15, 1, c);
+                addBox(x, z, r ? 1.7 : 2.4, r ? 2.4 : 1.7, 1, 1.6, 0x222a36)
+            });
+            [
+                [0, -16, 7, .7],
+                [0, 16, 7, .7],
+                [-5, 3, .7, 6],
+                [6, -4, .7, 6],
+                [-30, 0, 6, .7],
+                [30, 0, 6, .7]
+            ].forEach(([x, z, w, d]) => addBox(x, z, w, d, 0, 1, 0xa0a4aa, conc));
+            [
+                [-50, -46, 14, 10, 0, 2, 3, 0xffffff],
+                [50, -48, 12, 12, 1, 2, 0, 0xe6d4c4],
+                [-52, 44, 12, 10, 0, 3, 1, 0xd8d8e4],
+                [50, 46, 14, 10, 1, 3, 0, 0xffffff],
+                [-52, -12, 10, 12, 0, 2, 1, 0xeadcd0],
+                [52, 14, 10, 12, 1, 3, 0, 0xdcdce8],
+                [-28, -55, 12, 9, 2, 0, 1, 0xe6d4c4],
+                [28, 56, 12, 9, 3, 1, 0, 0xffffff]
+            ].forEach(b => building(...b));
+            [
+                [-35, -6, 0, 0xb3402e],
+                [-38, 8, 1, 0x2e6fb3],
+                [36, -8, 1, 0x3f8f4a],
+                [38, 7, 0, 0xc8a020],
+                [-12, -40, 0, 0x8a3ca8],
+                [14, 42, 0, 0xb3402e],
+                [-58, -30, 1, 0x2e6fb3],
+                [60, 30, 1, 0x3f8f4a],
+                [-14, -60, 1, 0xc8a020],
+                [16, -58, 0, 0xb3402e]
+            ].forEach(([x, z, r, c]) => addBox(x, z, r ? 2.4 : 6, r ? 6 : 2.4, 0, 2.6, c, conc)); {
+                const c = document.createElement('canvas');
+                c.width = c.height = 128;
+                const g = c.getContext('2d');
+                g.fillStyle = '#3a3d44';
+                g.fillRect(0, 0, 128, 128);
+                for (let i = 0; i < 2500; i++) {
+                    g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.05)';
+                    g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2)
+                }
+                g.fillStyle = '#e6c84a';
+                g.fillRect(0, 62, 64, 4);
+                g.fillStyle = '#ddd';
+                g.fillRect(0, 2, 128, 2);
+                g.fillRect(0, 124, 128, 2);
+                const t = new THREE.CanvasTexture(c);
+                t.wrapS = t.wrapT = THREE.RepeatWrapping;
+                t.repeat.set(A / 4, 1);
+                const r = new THREE.Mesh(new THREE.PlaneGeometry(A * 2, 8), new THREE.MeshLambertMaterial({
+                    map: t
+                }));
+                r.rotation.x = -Math.PI / 2;
+                r.position.y = .03;
+                r.receiveShadow = true;
+                scene.add(r);
+                mapObjs.push(r)
+            }
+            forest(45, 11, (x, z) => Math.abs(z) >= 7 && Math.hypot(x, z) >= 12)
+        }
+
+        function tree(x, z, s) {
+            const tr = new THREE.Mesh(new THREE.CylinderGeometry(.25 * s, .35 * s, 3.5 * s, 8), new THREE.MeshLambertMaterial({
+                color: 0x5a3d28
+            }));
+            tr.position.set(x, 1.75 * s, z);
+            tr.castShadow = true;
+            scene.add(tr);
+            solids.push(tr);
+            mapObjs.push(tr);
+            const lm = new THREE.MeshLambertMaterial({
+                color: 0x2f6b35
+            });
+            [
+                [2, 3.5, 4.2],
+                [1.5, 3, 6]
+            ].forEach(([r, h, y]) => {
+                const f = new THREE.Mesh(new THREE.ConeGeometry(r * s, h * s, 8), lm);
+                f.position.set(x, y * s, z);
+                f.castShadow = true;
+                scene.add(f);
+                mapObjs.push(f)
+            });
+            boxes.push({
+                x,
+                z,
+                hx: .3 * s,
+                hz: .3 * s,
+                y0: 0,
+                y1: 3.5 * s
+            });
+            obs.push([x, z, .35 * s, .35 * s])
+        }
+
+        function forest(cnt, seed, ok) {
+            let sd = seed;
+            const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            for (let i = 0, n = 0; n < cnt && i < 900; i++) {
+                const x = (rn() - .5) * (A * 2 - 8),
+                    z = (rn() - .5) * (A * 2 - 8);
+                if (!ok(x, z) || boxes.some(b => Math.abs(x - b.x) < b.hx + 4 && Math.abs(z - b.z) < b.hz + 4)) continue;
+                tree(x, z, .9 + rn() * .5);
+                n++
+            }
+        }
+        mapCity();
+
+        function pBlocked(x, z) {
+            for (const b of boxes)
+                if (b.y1 > P.y + .6 && b.y0 < P.y + 1.8 && Math.abs(x - b.x) < b.hx + .35 && Math.abs(z - b.z) < b.hz + .35) return 1;
+            return 0
+        }
+
+        function groundH(x, z) {
+            let h = 0;
+            for (const b of boxes)
+                if (b.y1 <= P.y + .6 && b.y1 > h && Math.abs(x - b.x) < b.hx + .1 && Math.abs(z - b.z) < b.hz + .1 && !boxes.some(c => c !== b && c.y1 > b.y1 + .01 && c.y0 < b.y1 + 1.8 && Math.abs(x - c.x) < c.hx + .1 && Math.abs(z - c.z) < c.hz + .1)) h = b.y1;
+            return h
+        }
+
+        function headHit(ny) {
+            return boxes.some(b => b.y0 >= P.y + 1.79 && b.y0 < ny + 1.8 && Math.abs(P.x - b.x) < b.hx + .35 && Math.abs(P.z - b.z) < b.hz + .35)
+        }
+
+        function unstick() {
+            if (!pBlocked(P.x, P.z)) return;
+            for (let r = .3; r < 4; r += .3)
+                for (let k = 0; k < 16; k++) {
+                    const a = k * Math.PI / 8,
+                        x = P.x + Math.cos(a) * r,
+                        z = P.z + Math.sin(a) * r;
+                    if (!pBlocked(x, z)) {
+                        P.x = clamp(x, -A + 1.5, A - 1.5);
+                        P.z = clamp(z, -A + 1.5, A - 1.5);
+                        return
+                    }
+                }
+        }
+        const blocked = (x, z, r = .6) => obs.some(o => Math.abs(x - o[0]) < o[2] + r && Math.abs(z - o[1]) < o[3] + r);
+
+        function segHit(ax, az, bx, bz, o) {
+            let t0 = 0,
+                t1 = 1;
+            for (const [p, d, lo, hi] of[[ax, bx - ax, o[0] - o[2], o[0] + o[2]], [az, bz - az, o[1] - o[3], o[1] + o[3]]]) {
+                if (Math.abs(d) < 1e-9) {
+                    if (p < lo || p > hi) return false
+                } else {
+                    let a = (lo - p) / d,
+                        b = (hi - p) / d;
+                    if (a > b)[a, b] = [b, a];
+                    t0 = Math.max(t0, a);
+                    t1 = Math.min(t1, b);
+                    if (t0 > t1) return false
+                }
+            }
+            return true
+        }
+        const _lo = new THREE.Vector3(),
+            _ld = new THREE.Vector3();
+
+        function los(a, b) {
+            _lo.set(a.x, 1.6, a.z);
+            _ld.set(b.x, b.y + b.eye - .3, b.z).sub(_lo);
+            const d = _ld.length();
+            ray.set(_lo, _ld.normalize());
+            ray.far = d;
+            return !ray.intersectObjects(solids, false).length
+        }
+
+        // ---------- 音效 ----------
+        let ac;
+
+        function snd(f, d, type = 'square', v = .05) {
+            try {
+                ac = ac || new AudioContext();
+                const t = ac.currentTime,
+                    o = ac.createOscillator(),
+                    g = ac.createGain();
+                o.type = type;
+                o.frequency.setValueAtTime(f, t);
+                o.frequency.exponentialRampToValueAtTime(Math.max(30, f / 3), t + d);
+                g.gain.setValueAtTime(v, t);
+                g.gain.exponentialRampToValueAtTime(.001, t + d);
+                o.connect(g);
+                g.connect(ac.destination);
+                o.start();
+                o.stop(t + d)
+            } catch (e) {}
+        }
+
+        // ---------- 武器 ----------
+        const W = [{
+            n: '步槍',
+            dmg: 40,
+            head: 160,
+            delay: .105,
+            mag: 25,
+            res: 75,
+            rl: 2.3,
+            auto: 1,
+            kick: .75,
+            sp: .15,
+            ms: 3,
+            scope: 1
+        }, {
+            n: '手槍',
+            dmg: 30,
+            head: 105,
+            delay: .18,
+            mag: 13,
+            res: 39,
+            rl: 1.5,
+            auto: 0,
+            kick: 1.1,
+            sp: .1,
+            ms: 1.8,
+            scope: 1,
+            zoom: 70
+        }, {
+            n: '刀',
+            dmg: 60,
+            head: 60,
+            delay: .55,
+            mag: 0,
+            res: 0,
+            rl: 0,
+            auto: 0,
+            kick: 0,
+            sp: 0,
+            ms: 0,
+            melee: 1
+        }];
+        Object.assign(W[0], {
+            d: '均衡全能，可連射，右鍵開鏡，25發'
+        });
+        const PRI = [W[0], {
+            n: '狙擊槍',
+            d: '一槍斃命，右鍵高倍鏡，5發，射速慢，沒開鏡很不準',
+            dmg: 150,
+            head: 9999,
+            delay: 1.3,
+            mag: 5,
+            res: 15,
+            rl: 3.2,
+            auto: 0,
+            kick: 3.5,
+            sp: .03,
+            ms: 10,
+            us: 3,
+            scope: 1,
+            zoom: 22,
+            snd: 140,
+            sd: .25
+        }, {
+            n: '散彈槍',
+            d: '近距離毀滅性，8顆彈丸，越遠傷害越低，6發',
+            dmg: 14,
+            head: 40,
+            delay: .85,
+            mag: 6,
+            res: 24,
+            rl: 2.8,
+            auto: 0,
+            kick: 2.4,
+            sp: 3.5,
+            ms: 1.5,
+            pel: 8,
+            fo: 1,
+            snd: 170,
+            sd: .15,
+            scope: 1,
+            zoom: 65
+        }, {
+            n: '機關槍',
+            d: '100發彈匣，火力壓制，可連射，移動較慢',
+            dmg: 30,
+            head: 120,
+            delay: .075,
+            mag: 100,
+            res: 200,
+            rl: 4.5,
+            auto: 1,
+            kick: .5,
+            sp: .3,
+            ms: 4,
+            slow: .85,
+            scope: 1,
+            zoom: 60
+        }, {
+            n: '火箭筒',
+            d: '範圍爆炸，一發炸倒一群，小心別炸到自己，備彈 6 發',
+            dmg: 220,
+            head: 220,
+            delay: .8,
+            mag: 1,
+            res: 6,
+            rl: 3,
+            auto: 0,
+            kick: 3,
+            sp: .05,
+            ms: 2,
+            rocket: 1,
+            scope: 1,
+            zoom: 60,
+            snd: 90,
+            sd: .3
+        }];
+        let sel = 0,
+            sensM = 1;
+        try {
+            sensM = +localStorage.getItem('sens') || 1
+        } catch (e) {} {
+            const sv = $('sv'),
+                sn = $('svn');
+            sv.value = sensM;
+            sn.textContent = sensM.toFixed(2);
+            sv.oninput = () => {
+                sensM = +sv.value;
+                sn.textContent = sensM.toFixed(2);
+                try {
+                    localStorage.setItem('sens', sensM)
+                } catch (e) {}
+            };
+            $('sens').onclick = e => e.stopPropagation()
+        }
+        const vm = [],
+            vbase = [
+                [.32, -.27, -.65],
+                [.3, -.24, -.6],
+                [.3, -.25, -.6]
+            ];
+
+        function bx(p, x, y, z, w, h, d, c, rx = 0) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({
+                color: c
+            }));
+            m.position.set(x, y, z);
+            m.rotation.x = rx;
+            p.add(m)
+        } {
+            let g = new THREE.Group();
+            bx(g, 0, 0, -.1, .07, .09, .55, 0x2d3038);
+            bx(g, 0, .02, -.5, .03, .03, .3, 0x4b505c);
+            bx(g, 0, -.1, -.15, .05, .15, .08, 0x4b505c, .26);
+            bx(g, 0, -.02, .25, .06, .08, .2, 0x2d3038);
+            vm.push(g);
+            g = new THREE.Group();
+            bx(g, 0, 0, -.05, .05, .06, .28, 0x4b505c);
+            bx(g, 0, -.08, .06, .05, .12, .06, 0x2d3038, -.2);
+            vm.push(g);
+            g = new THREE.Group();
+            bx(g, 0, 0, -.2, .02, .06, .35, 0xc8cdd7);
+            bx(g, 0, 0, .02, .03, .04, .12, 0x6e4628);
+            vm.push(g)
+        }
+        vm.forEach((g, i) => {
+            g.position.set(...vbase[i]);
+            cam.add(g)
+        });
+        const pvm = [vm[0]]; {
+            let g = new THREE.Group();
+            bx(g, 0, 0, -.15, .06, .08, .7, 0x2d3038);
+            bx(g, 0, 0, -.75, .03, .03, .7, 0x4b505c);
+            bx(g, 0, .07, -.2, .05, .05, .3, 0x111111);
+            bx(g, 0, -.02, .3, .06, .1, .3, 0x2d3038);
+            pvm.push(g);
+            g = new THREE.Group();
+            bx(g, 0, 0, 0, .07, .09, .4, 0x3a2a1c);
+            bx(g, 0, .01, -.5, .05, .05, .8, 0x555a64);
+            bx(g, 0, -.04, -.4, .07, .06, .25, 0x6e4628);
+            bx(g, 0, -.02, .3, .06, .1, .3, 0x3a2a1c);
+            pvm.push(g);
+            g = new THREE.Group();
+            bx(g, 0, 0, -.1, .09, .11, .6, 0x2d3038);
+            bx(g, 0, .01, -.55, .04, .04, .4, 0x4b505c);
+            bx(g, 0, -.12, 0, .12, .12, .14, 0x3d4a2c);
+            bx(g, 0, -.02, .3, .06, .1, .25, 0x2d3038);
+            pvm.push(g);
+            g = new THREE.Group();
+            bx(g, 0, 0, -.2, .14, .14, 1.0, 0x4a5a3a);
+            bx(g, 0, 0, -.78, .2, .2, .14, 0x2d3038);
+            bx(g, 0, -.12, 0, .05, .12, .06, 0x2d3038);
+            bx(g, 0, .06, .38, .16, .1, .1, 0x2d3038);
+            pvm.push(g)
+        }
+
+        function setPrimary(i) {
+            cam.remove(vm[0]);
+            vm[0] = pvm[i];
+            vm[0].position.set(...vbase[0]);
+            cam.add(vm[0]);
+            W[0] = PRI[i]
+        }
+        PRI.forEach((w, i) => {
+            const b = document.createElement('button');
+            b.className = 'wc' + (i ? '' : ' on');
+            b.innerHTML = '<b>' + w.n + '</b><span>' + w.d + '</span>';
+            b.onclick = e => {
+                e.stopPropagation();
+                sel = i;
+                [...$('sel').children].forEach((c, j) => c.classList.toggle('on', j == i));
+                reset()
+            };
+            $('sel').appendChild(b)
+        });
+        const flash = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 8), new THREE.MeshBasicMaterial({
+            color: 0xffe65a
+        }));
+        flash.position.set(.3, -.18, -1.25);
+        flash.visible = false;
+        cam.add(flash);
+
+        // ---------- 狀態 ----------
+        const K = {},
+            P = {
+                x: 0,
+                z: 0,
+                y: 0,
+                vy: 0,
+                yaw: 0,
+                pitch: 0,
+                eye: 1.7
+            };
+        let hp, armor, dead, wave, kills, heads, cur, ammo, reloading, rlT, fireCd, bloom, sinceShot, fireP, queue, spT, waveDelay, kick, swing, t = 0,
+            bannerT = 0,
+            flashT = 0,
+            hmT = 0,
+            gap = 8;
+        let crouch = 0,
+            walk = 0,
+            moving = 0,
+            scoped = 0,
+            run = false,
+            free = false,
+            state = 'menu',
+            gameOver = 0;
+        const enemies = [],
+            dying = [],
+            fx = [],
+            inds = [];
+        let noHurt = 0,
+            pkT = 0;
+        const pks = [],
+            pkG = new THREE.BoxGeometry(.5, .3, .35),
+            pkM = new THREE.MeshLambertMaterial({
+                color: 0xd8c030,
+                emissive: 0x554400
+            });
+
+        function dropAmmo(x, z) {
+            const m = new THREE.Mesh(pkG, pkM);
+            m.position.set(x, .4, z);
+            m.castShadow = true;
+            scene.add(m);
+            pks.push(m)
+        }
+
+        function scatterAmmo(n = 8) {
+            for (let i = 0; i < n; i++)
+                for (let j = 0; j < 30; j++) {
+                    const x = (Math.random() - .5) * (A * 2 - 8),
+                        z = (Math.random() - .5) * (A * 2 - 8);
+                    if (!blocked(x, z, 1)) {
+                        dropAmmo(x, z);
+                        break
+                    }
+                }
+        }
+
+        function pickups(dt) {
+            if ((pkT += dt) > 20) {
+                pkT = 0;
+                if (pks.length < 10) scatterAmmo(1)
+            }
+            for (let i = pks.length - 1; i >= 0; i--) {
+                const m = pks[i];
+                m.rotation.y += dt * 2;
+                m.position.y = .4 + Math.sin(t * 3 + i) * .08;
+                if (P.y < 1.5 && Math.abs(m.position.x - P.x) < 1.4 && Math.abs(m.position.z - P.z) < 1.4) {
+                    W.forEach((w, j) => {
+                        if (w.mag) ammo[j][1] = Math.min(w.res * 2, ammo[j][1] + Math.ceil(w.mag * .8))
+                    });
+                    scene.remove(m);
+                    pks.splice(i, 1);
+                    snd(700, .08, 'sine', .06);
+                    $('ban').textContent = '+ 彈藥';
+                    bannerT = .8
+                }
+            }
+        }
+        const rkts = [];
+
+        function fireRocket() {
+            const o = cam.getWorldPosition(new THREE.Vector3()),
+                d = cam.getWorldDirection(new THREE.Vector3());
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .6, 8), new THREE.MeshLambertMaterial({
+                color: 0x666b74,
+                emissive: 0x552200
+            }));
+            m.geometry.rotateX(Math.PI / 2);
+            m.position.copy(o).addScaledVector(d, .5);
+            m.position.y -= .12;
+            m.lookAt(m.position.clone().add(d));
+            scene.add(m);
+            rkts.push({
+                m,
+                v: d.multiplyScalar(45),
+                life: 4
+            })
+        }
+
+        function rocketsUpdate(dt) {
+            for (let i = rkts.length - 1; i >= 0; i--) {
+                const r = rkts[i],
+                    p0 = r.m.position,
+                    st = r.v.clone().multiplyScalar(dt);
+                ray.set(p0.clone(), st.clone().normalize());
+                ray.far = st.length() + .3;
+                const h = ray.intersectObjects(targets(), false)[0];
+                r.life -= dt;
+                if (h || r.life <= 0 || p0.y + st.y < .05) {
+                    explode(h ? h.point : p0.clone().add(st));
+                    scene.remove(r.m);
+                    rkts.splice(i, 1)
+                } else p0.add(st)
+            }
+        }
+
+        function explode(pt) {
+            const R = 6,
+                D = 220;
+            snd(70, .35, 'sawtooth', .12);
+            const s = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({
+                color: 0xffa030,
+                transparent: true,
+                opacity: .75
+            }));
+            s.position.copy(pt);
+            s.scale.setScalar(R * .55);
+            scene.add(s);
+            fx.push({
+                o: s,
+                x: performance.now() + 150
+            });
+            let hit = 0;
+            enemies.slice().forEach(e => {
+                const q = e.g.position,
+                    d = Math.hypot(q.x - pt.x, q.y + 1 - pt.y, q.z - pt.z);
+                if (d < R) {
+                    hit = 1;
+                    if (hitEnemy(e, D * (1 - d / R))) kills++
+                }
+            });
+            if (MP.on)
+                for (const k in MP.av) {
+                    const a = MP.av[k];
+                    if (!a.alive) continue;
+                    const q = a.g.position,
+                        d = Math.hypot(q.x - pt.x, q.y + 1 - pt.y, q.z - pt.z);
+                    if (d < R) {
+                        hit = 1;
+                        netHit(k, D * (1 - d / R))
+                    }
+                }
+            if (hit) hitmark(1);
+            const dm = Math.hypot(P.x - pt.x, P.y + 1 - pt.y, P.z - pt.z);
+            if (dm < R) hurt(D * (1 - dm / R) * .4, pt.x, pt.z)
+        }
+
+        function reset() {
+            setPrimary(sel);
+            rkts.forEach(r => scene.remove(r.m));
+            rkts.length = 0;
+            pks.forEach(m => scene.remove(m));
+            pks.length = 0;
+            scatterAmmo();
+            noHurt = 0;
+            hp = 100;
+            armor = 50;
+            dead = 0;
+            wave = 0;
+            kills = 0;
+            heads = 0;
+            cur = 0;
+            ammo = W.map(w => [w.mag, w.res]);
+            reloading = 0;
+            rlT = 0;
+            fireCd = .3;
+            bloom = 0;
+            sinceShot = 1;
+            fireP = 0;
+            queue = 0;
+            spT = 0;
+            waveDelay = 2;
+            kick = 0;
+            swing = 0;
+            enemies.concat(dying).forEach(e => scene.remove(e.g));
+            fx.forEach(f => scene.remove(f.o));
+            fx.length = 0;
+            enemies.length = 0;
+            dying.length = 0;
+            P.x = P.z = P.y = P.vy = P.yaw = P.pitch = 0;
+            P.eye = 1.7
+        }
+        reset();
+
+        // ---------- 敵人 ----------
+        function mkEnemy(x, z, heavy) {
+            const s = heavy ? 1.25 : 1,
+                g = new THREE.Group(),
+                parts = [];
+            const part = (geo, col, y, head) => {
+                const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
+                    color: col
+                }));
+                m.position.y = y;
+                m.userData = {
+                    head,
+                    base: col
+                };
+                m.castShadow = true;
+                g.add(m);
+                parts.push(m);
+                return m
+            };
+            part(new THREE.BoxGeometry(.7 * s, .8 * s, .4 * s), 0x3c3c4b, .4 * s, 0);
+            part(new THREE.BoxGeometry(.9 * s, .9 * s, .5 * s), heavy ? 0x8228aa : 0xd73c3c, 1.25 * s, 0);
+            part(new THREE.SphereGeometry(.28 * s, 12, 10), 0xf0c8aa, 1.95 * s, 1);
+            bx(g, .45 * s, 1.3 * s, .35, .1, .1, .6, 0x111111);
+            g.position.set(x, 0, z);
+            scene.add(g);
+            const e = {
+                g,
+                parts,
+                hp: (heavy ? 200 : 100) * DF.hp,
+                heavy,
+                s,
+                dead: 0,
+                spd: (heavy ? 3 : 4.4) * (1 + Math.min(wave, 12) * .03) * DF.spd,
+                pref: 9 + Math.random() * 7,
+                sd: Math.random() < .5 ? 1 : -1,
+                st: Math.random() * 2,
+                cd: 1.5 + Math.random() * 1.5
+            };
+            parts.forEach(p => p.userData.e = e);
+            enemies.push(e)
+        }
+
+        function tryMove(e, mx, mz, d) {
+            const l = A - 2,
+                p = e.g.position,
+                nx = clamp(p.x + mx * d, -l, l),
+                nz = clamp(p.z + mz * d, -l, l);
+            if (!blocked(nx, nz)) {
+                p.x = nx;
+                p.z = nz;
+                return 1
+            }
+            if (!blocked(nx, p.z)) {
+                p.x = nx;
+                return 1
+            }
+            if (!blocked(p.x, nz)) {
+                p.z = nz;
+                return 1
+            }
+            return 0
+        }
+
+        function enemyAI(e, dt) {
+            const p = e.g.position,
+                dx = P.x - p.x,
+                dz = P.z - p.z,
+                dist = Math.hypot(dx, dz) + 1e-6,
+                fx = dx / dist,
+                fz = dz / dist;
+            e.g.rotation.y = Math.atan2(dx, dz);
+            const vis = (e.vt = (e.vt || 0) - dt) > 0 ? e.vis : (e.vt = .12, e.vis = los(p, P));
+            if ((e.st -= dt) <= 0) {
+                e.sd = Math.random() < .5 ? 1 : -1;
+                e.st = 1 + Math.random() * 1.5
+            }
+            const sx = -fz * e.sd,
+                sz = fx * e.sd;
+            let mx, mz;
+            if (!vis) {
+                mx = fx + sx * .8;
+                mz = fz + sz * .8
+            } else if (dist > e.pref) {
+                mx = fx + sx * .4;
+                mz = fz + sz * .4
+            } else if (dist < e.pref * .5) {
+                mx = -fx * .6 + sx;
+                mz = -fz * .6 + sz
+            } else {
+                mx = sx;
+                mz = sz
+            }
+            const n = Math.hypot(mx, mz) || 1;
+            if (!tryMove(e, mx / n, mz / n, e.spd * dt)) e.sd *= -1;
+            if (vis && dist < 60 && (e.cd -= dt) <= 0) {
+                e.cd = (1.2 + Math.random()) * DF.cd / (1 + Math.min(wave, 15) * .03);
+                let ch = clamp((.65 - dist * .012) * DF.acc, .04, .85);
+                if (crouch) ch *= .8;
+                if (moving && !walk) ch *= .8;
+                const hit = Math.random() < ch;
+                const a = new THREE.Vector3(p.x, 1.6 * e.s, p.z),
+                    b = new THREE.Vector3(P.x, P.y + P.eye - .4, P.z);
+                if (!hit) b.add(new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 1.5, (Math.random() - .5) * 3));
+                tracer(a, b, 0xff4646, .08);
+                if (hit) hurt((7 + Math.min(wave, 10)) * DF.dmg, p.x, p.z)
+            }
+        }
+
+        function hitEnemy(e, dmg) {
+            if (e.dead) return 0;
+            e.hp -= dmg;
+            e.parts.forEach(m => m.material.color.set(0xffffff));
+            setTimeout(() => {
+                if (!e.dead) e.parts.forEach(m => m.material.color.set(m.userData.base))
+            }, 60);
+            if (e.hp <= 0) {
+                e.dead = 1;
+                enemies.splice(enemies.indexOf(e), 1);
+                dying.push({
+                    g: e.g,
+                    t: 0
+                });
+                if (Math.random() < .35) dropAmmo(e.g.position.x, e.g.position.z);
+                return 1
+            }
+            return 0
+        }
+
+        function tracer(a, b, c, life) {
+            const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({
+                color: c
+            }));
+            scene.add(l);
+            fx.push({
+                o: l,
+                x: performance.now() + life * 1000
+            })
+        }
+
+        // ---------- 戰鬥 ----------
+        const ray = new THREE.Raycaster();
+
+        function spread() {
+            const w = W[cur];
+            let s = w.sp;
+            if (!P.g) s += 5;
+            else if (moving && !walk) s += w.ms;
+            if (crouch) s *= .5;
+            s += bloom;
+            if (w.us && !scoped) s += w.us;
+            if (scoped) s *= .5;
+            return s * .8
+        }
+
+        function hurt(d, sx, sz) {
+            if (dead) return;
+            if (armor > 0) {
+                const a = Math.min(armor, d * .66);
+                armor -= a;
+                d -= a
+            }
+            hp -= d;
+            noHurt = 0;
+            flashT = .35;
+            snd(120, .15, 'square', .08);
+            const e = document.createElement('div');
+            e.className = 'ind';
+            document.body.appendChild(e);
+            inds.push({
+                e,
+                l: .9,
+                sx,
+                sz
+            });
+            if (hp <= 0) {
+                hp = 0;
+                die()
+            }
+        }
+
+        function die() {
+            if (MP.on) {
+                mpDie();
+                return
+            }
+            dead = 1;
+            state = 'dead';
+            run = false;
+            document.exitPointerLock && document.exitPointerLock();
+            $('ovt').innerHTML = `你被擊倒了<br>第 ${wave} 波 · 擊殺 ${kills} · 爆頭 ${heads}<br>可重新選擇主武器，點擊畫面或按 R 重新開始`;
+            $('sel').style.display = $('msel').style.display = $('dsel').style.display = 'flex';
+            $('ov').style.display = 'flex'
+        }
+
+        function hitmark(red) {
+            const c = red ? '#ff3c3c' : '#fff';
+            [...$('hm').children].forEach(i => {
+                i.style.background = c;
+                i.style.display = 'block'
+            });
+            hmT = .12
+        }
+
+        function shoot() {
+            const w = W[cur],
+                a = ammo[cur];
+            if (w.melee) {
+                fireCd = w.delay;
+                swing = 1;
+                ray.set(cam.getWorldPosition(new THREE.Vector3()), cam.getWorldDirection(new THREE.Vector3()));
+                ray.far = 3.2;
+                const h = ray.intersectObjects(targets(), false)[0];
+                if (h && h.object.userData.e) {
+                    const k = hitEnemy(h.object.userData.e, w.dmg);
+                    hitmark(k);
+                    snd(900, .05, 'sine');
+                    if (k) kills++
+                } else if (h && h.object.userData.pl) {
+                    netHit(h.object.userData.pl, w.dmg);
+                    hitmark(0)
+                }
+                return
+            }
+            if (a[0] <= 0) {
+                fireCd = .25;
+                startReload();
+                return
+            }
+            a[0]--;
+            NET.sc++;
+            fireCd = w.delay;
+            sinceShot = 0;
+            if (w.rocket) {
+                fireRocket();
+                P.pitch += w.kick * Math.PI / 180;
+                kick = 1;
+                flash.visible = true;
+                setTimeout(() => flash.visible = false, 40);
+                snd(90, .3, 'sawtooth', .08);
+                if (a[0] == 0) startReload();
+                return
+            }
+            const sp = Math.tan(spread() * Math.PI / 180);
+            bloom = Math.min(bloom + (w.auto ? .3 : .7), 3);
+            const o = cam.getWorldPosition(new THREE.Vector3());
+            for (let pi = 0; pi < (w.pel || 1); pi++) {
+                const d = new THREE.Vector3((Math.random() * 2 - 1) * sp, (Math.random() * 2 - 1) * sp, -1).normalize().applyQuaternion(cam.quaternion);
+                ray.set(o, d);
+                ray.far = 200;
+                const h = ray.intersectObjects(targets(), false)[0],
+                    end = h ? h.point : o.clone().add(d.clone().multiplyScalar(100)); {
+                    const a = cam.localToWorld(new THREE.Vector3(.3, -.2, -.8));
+                    tracer(a, a.clone().lerp(end, Math.min(1, 10 / a.distanceTo(end))), 0xfff096, .03)
+                }
+                if (!pi) snd(w.snd || (w.auto ? 260 : 340), w.sd || .08, 'sawtooth', .06);
+                if (h && h.object.userData.e) {
+                    const head = h.object.userData.head,
+                        f = w.fo ? clamp(1.3 - h.distance / 20, .2, 1) : 1,
+                        k = hitEnemy(h.object.userData.e, (head ? w.head : w.dmg) * f);
+                    hitmark(head || k);
+                    if (!pi || k) snd(head ? 1400 : 900, .07, 'sine');
+                    if (k) {
+                        kills++;
+                        if (head) heads++
+                    }
+                } else if (h && h.object.userData.pl) {
+                    const head = h.object.userData.head,
+                        f = w.fo ? clamp(1.3 - h.distance / 20, .2, 1) : 1;
+                    netHit(h.object.userData.pl, (head ? w.head : w.dmg) * f);
+                    hitmark(head);
+                    if (!pi) snd(head ? 1400 : 900, .07, 'sine')
+                }
+            }
+            const kk = w.kick * (crouch ? .8 : 1);
+            P.pitch += kk * Math.PI / 180;
+            P.yaw += (Math.random() - .5) * .5 * kk * Math.PI / 180;
+            kick = 1;
+            flash.visible = true;
+            setTimeout(() => flash.visible = false, 30);
+            if (a[0] == 0) startReload()
+        }
+        const targets = () => solids.concat(...enemies.map(e => e.parts), avParts());
+
+        function startReload() {
+            const w = W[cur],
+                a = ammo[cur];
+            if (!w.mag || reloading || a[0] == w.mag || a[1] <= 0) return;
+            reloading = 1;
+            rlT = w.rl
+        }
+
+        function nextWave() {
+            wave++;
+            if (wave > 1) {
+                hp = Math.min(100, hp + 40);
+                armor = 50
+            }
+            queue = Math.round(Math.min(2 + wave, 12) * DF.cnt);
+            spT = 0;
+            $('ban').textContent = '第 ' + wave + ' 波';
+            bannerT = 2.5
+        }
+
+        function spawn() {
+            let x = 0,
+                z = 0;
+            for (let i = 0; i < 30; i++) {
+                const a = Math.random() * 6.283,
+                    d = 25 + Math.random() * 30;
+                x = clamp(P.x + Math.cos(a) * d, -A + 3, A - 3);
+                z = clamp(P.z + Math.sin(a) * d, -A + 3, A - 3);
+                if (!blocked(x, z, 1) && Math.hypot(x - P.x, z - P.z) > 15) break
+            }
+            mkEnemy(x, z, wave >= 3 && Math.random() < .2)
+        }
+
+        // ---------- 輸入 ----------
+        function begin() {
+            if (state == 'dead' || state == 'menu' && 0) reset();
+            state = 'play';
+            run = true;
+            $('ov').style.display = 'none';
+            try {
+                ren.domElement.requestPointerLock()
+            } catch (e) {}
+        }
+        $('ov').addEventListener('click', () => {
+            if (state != 'play') {
+                const k = kills;
+                reset();
+                if (MP.on) {
+                    respawn();
+                    kills = k
+                }
+            }
+            begin()
+        });
+        document.addEventListener('pointerlockchange', () => {
+            if (!document.pointerLockElement && state == 'play' && !free) pause()
+        });
+        document.addEventListener('pointerlockerror', () => {
+            free = true
+        });
+
+        function pause() {
+            run = false;
+            state = 'menu';
+            $('ovt').textContent = '已回到大廳，可重新選擇武器、地圖與強度，再點擊畫面開始新的一局';
+            ['sel', 'msel', 'dsel'].forEach(k => $(k).style.display = '');
+            $('ov').style.display = 'flex';
+            try {
+                document.exitPointerLock()
+            } catch (e) {}
+        }
+        document.addEventListener('mousemove', e => {
+            if (!run || !document.pointerLockElement) return;
+            const s = .0022 * sensM * (scoped ? (W[cur].zoom || 55) / 90 : 1);
+            P.yaw -= e.movementX * s;
+            P.pitch = clamp(P.pitch - e.movementY * s, -1.55, 1.55)
+        });
+        document.addEventListener('mousedown', e => {
+            if (!run) return;
+            if (e.button == 0) fireP = 1;
+            if (e.button == 2) K.RMB = 1
+        });
+        document.addEventListener('mouseup', e => {
+            if (e.button == 0) K.LMB = 0;
+            if (e.button == 2) K.RMB = 0
+        });
+        document.addEventListener('mousedown', e => {
+            if (e.button == 0) K.LMB = 1
+        });
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            K[e.code] = 1;
+            if (e.code == 'Escape' && free && state == 'play' && run) {
+                pause()
+            }
+            if (e.code == 'KeyR' && state == 'dead') {
+                reset();
+                begin();
+                return
+            }
+            if (!run) return;
+            if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
+                const i = +e.code.slice(5) - 1;
+                if (i != cur) {
+                    cur = i;
+                    reloading = 0;
+                    fireCd = .3;
+                    bloom = 0
+                }
+            }
+            if (e.code == 'KeyR') startReload();
+            if (e.code == 'Space' && P.g) P.vy = 6.2;
+            if (e.code.startsWith('Arrow') || e.code == 'Space') e.preventDefault()
+        });
+        document.addEventListener('keyup', e => K[e.code] = 0);
+
+        // ---------- 主迴圈 ----------
+        let last = performance.now();
+
+        function frame(now) {
+            requestAnimationFrame(frame);
+            const dt = Math.min(.05, (now - last) / 1000);
+            last = now;
+            if (MP.on) netSync(dt);
+            if (run) step(dt);
+            for (let i = fx.length - 1; i >= 0; i--)
+                if (now > fx[i].x) {
+                    scene.remove(fx[i].o);
+                    fx[i].o.geometry.dispose();
+                    fx.splice(i, 1)
+                }
+            ren.render(scene, cam)
+        }
+
+        function step(dt) {
+            t += dt;
+            if (MP.on) {
+                netTick(dt);
+                if (MP.rs > 0) {
+                    MP.rs -= dt;
+                    $('ban').textContent = '你被擊倒！重生倒數 ' + Math.ceil(MP.rs);
+                    if (MP.rs <= 0) {
+                        $('ban').textContent = '';
+                        respawn()
+                    } else {
+                        hud(dt);
+                        return
+                    }
+                }
+            }
+            const w = W[cur];
+            pickups(dt);
+            rocketsUpdate(dt);
+            noHurt += dt;
+            if (noHurt > 5 && hp > 0 && hp < 100) hp = Math.min(100, hp + 8 * dt);
+            crouch = K.ControlLeft || K.ControlRight || K.KeyC ? 1 : 0;
+            walk = K.ShiftLeft || K.ShiftRight ? 1 : 0;
+            P.yaw += ((K.ArrowLeft ? 1 : 0) - (K.ArrowRight ? 1 : 0)) * 2 * dt;
+            P.pitch = clamp(P.pitch + ((K.ArrowUp ? 1 : 0) - (K.ArrowDown ? 1 : 0)) * 1.5 * dt, -1.55, 1.55);
+            const kx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0),
+                kz = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0),
+                fx = -Math.sin(P.yaw),
+                fz = -Math.cos(P.yaw),
+                rx = Math.cos(P.yaw),
+                rz = -Math.sin(P.yaw);
+            let mx = fx * kz + rx * kx,
+                mz = fz * kz + rz * kx;
+            const ml = Math.hypot(mx, mz);
+            moving = ml > 0 ? 1 : 0;
+            let spd = crouch ? 2.8 : walk ? 3.2 : 6;
+            if (cur == 2) spd *= 1.12;
+            if (w.slow) spd *= w.slow;
+            if (ml) {
+                const nx = P.x + mx / ml * spd * dt,
+                    nz = P.z + mz / ml * spd * dt,
+                    l = A - 1.5;
+                if (!pBlocked(nx, P.z)) P.x = clamp(nx, -l, l);
+                if (!pBlocked(P.x, nz)) P.z = clamp(nz, -l, l)
+            }
+            unstick();
+            P.vy -= 18 * dt;
+            let ny = P.y + P.vy * dt;
+            if (P.vy > 0 && headHit(ny)) {
+                P.vy = 0;
+                ny = P.y
+            }
+            P.y = ny;
+            const gh = groundH(P.x, P.z);
+            if (P.y <= gh && P.vy <= 0) {
+                P.y = gh;
+                P.vy = 0
+            }
+            P.g = P.y <= gh + .02;
+            P.eye = lerp(P.eye, crouch ? 1.0 : 1.7, 12 * dt);
+            scoped = K.RMB && w.scope && !reloading ? 1 : 0;
+            cam.fov = lerp(cam.fov, scoped ? (w.zoom || 55) : 90, 10 * dt);
+            cam.updateProjectionMatrix();
+            cam.position.set(P.x, P.y + P.eye, P.z);
+            cam.rotation.set(P.pitch, P.yaw, 0);
+            sun.position.set(P.x + 25, 45, P.z + 15);
+            sun.target.position.set(P.x, 0, P.z);
+            sun.target.updateMatrixWorld();
+            fireCd -= dt;
+            sinceShot += dt;
+            if (sinceShot > .25) bloom = Math.max(0, bloom - dt * 8);
+            if (((K.LMB && w.auto) || fireP) && !reloading && fireCd <= 0) shoot();
+            fireP = 0;
+            if (reloading && (rlT -= dt) <= 0) {
+                const a = ammo[cur],
+                    tk = Math.min(w.mag - a[0], a[1]);
+                a[0] += tk;
+                a[1] -= tk;
+                reloading = 0
+            }
+            // 波次
+            if (!MP.on)
+                if (queue > 0) {
+                    if ((spT -= dt) <= 0 && enemies.length < DF.alive) {
+                        spawn();
+                        queue--;
+                        spT = .7
+                    }
+                } else if (!enemies.length && (waveDelay -= dt) <= 0) {
+                waveDelay = 3;
+                nextWave()
+            }
+            enemies.slice().forEach(e => enemyAI(e, dt));
+            for (let i = dying.length - 1; i >= 0; i--) {
+                const d = dying[i];
+                d.t += dt;
+                d.g.rotation.x = -Math.min(d.t / .25, 1) * Math.PI / 2;
+                if (d.t > .7) {
+                    scene.remove(d.g);
+                    dying.splice(i, 1)
+                }
+            }
+
+            // 槍枝動畫
+            kick = Math.max(0, kick - dt * 8);
+            swing = Math.max(0, swing - dt * 3);
+            vm.forEach((g, i) => g.visible = i == cur && !scoped);
+            const g = vm[cur],
+                b = vbase[cur];
+            g.position.set(b[0], b[1] + Math.sin(t * 9) * .006 * moving - (reloading ? .1 : 0), b[2] + .06 * kick - .25 * swing);
+            g.rotation.x = lerp(g.rotation.x, (reloading ? -.5 : .1 * kick) + (cur == 2 ? 1.2 * swing : 0), 20 * dt);
+            hud(dt)
+        }
+
+        function hud(dt) {
+            $('hbf').style.width = hp + '%';
+            $('hbf').style.background = 'hsl(' + hp * 1.2 + ',75%,42%)';
+            $('hbs').style.width = armor * 2 + '%';
+            $('hbt').textContent = Math.ceil(hp) + (armor > 0 ? '  +' + Math.ceil(armor) : '');
+            $('ammo').textContent = W[cur].melee ? '刀' : `${W[cur].n}　${ammo[cur][0]} / ${ammo[cur][1]}` + (reloading ? '　換彈中' : '');
+            $('top').textContent = MP.on ? mpTop() : `第 ${wave} 波　敵人 ${enemies.length+queue}　擊殺 ${kills}　爆頭 ${heads}`;
+            drawMini();
+            $('sc').style.display = scoped && W[cur].zoom < 40 ? 'block' : 'none';
+            if (bannerT > 0 && (bannerT -= dt) <= 0) $('ban').textContent = '';
+            gap = lerp(gap, 6 + Math.min(spread(), 8) * 6, 15 * dt);
+            const xs = [
+                [-2.5, -2.5, 5, 5],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ];
+            [...$('xh').children].forEach((el, i) => {
+                el.style.cssText = i ? 'display:none' : `left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;display:${i||(scoped&&W[cur].zoom<40)?'none':'block'}`
+            });
+            if (hmT > 0 && (hmT -= dt) <= 0)[...$('hm').children].forEach(i => i.style.display = 'none');
+            flashT = Math.max(0, flashT - dt);
+            $('dmg').style.opacity = flashT * .5;
+            for (let i = inds.length - 1; i >= 0; i--) {
+                const d = inds[i];
+                d.l -= dt;
+                if (d.l <= 0) {
+                    d.e.remove();
+                    inds.splice(i, 1);
+                    continue
+                }
+                const dx = d.sx - P.x,
+                    dz = d.sz - P.z,
+                    r = dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw),
+                    f = -dx * Math.sin(P.yaw) - dz * Math.cos(P.yaw),
+                    a = Math.atan2(r, f);
+                d.e.style.transform = `translate(${Math.sin(a)*120}px,${-Math.cos(a)*120}px) rotate(${a}rad)`;
+                d.e.style.opacity = d.l
+            }
+        }
+        // ---------- 連線對戰 (room 即時連線) ----------
+        const MP = {
+                on: 0,
+                rs: 0,
+                room: null,
+                pid: null,
+                key: null,
+                av: {},
+                seen: {},
+                dc: {},
+                sc: {},
+                code: '',
+                name: ''
+            },
+            NET = {
+                sc: 0,
+                dc: 0,
+                dm: {},
+                lk: ''
+            },
+            AV_COL = [0x2f7fd8, 0x2fb85a, 0xd8a62f, 0xb64fd8, 0x2fc8c8, 0xd8602f];
+
+        function avParts() {
+            return Object.values(MP.av).filter(a => a.alive).flatMap(a => a.parts)
+        }
+
+        function mkAvatar(key, idx, name) {
+            const g = new THREE.Group(),
+                parts = [],
+                col = AV_COL[idx % 6];
+            const part = (geo, c, y, head) => {
+                const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
+                    color: c
+                }));
+                m.position.y = y;
+                m.userData = {
+                    pl: key,
+                    head
+                };
+                m.castShadow = true;
+                g.add(m);
+                parts.push(m)
+            };
+            part(new THREE.BoxGeometry(.7, .8, .4), 0x3c3c4b, .4, 0);
+            part(new THREE.BoxGeometry(.9, .9, .5), col, 1.25, 0);
+            part(new THREE.SphereGeometry(.28, 12, 10), 0xf0c8aa, 1.95, 1);
+            bx(g, .45, 1.3, .35, .1, .1, .6, 0x111111);
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 64;
+            const x = c.getContext('2d');
+            x.font = 'bold 34px sans-serif';
+            x.textAlign = 'center';
+            x.fillStyle = '#fff';
+            x.strokeStyle = '#000';
+            x.lineWidth = 5;
+            x.strokeText(name, 128, 44);
+            x.fillText(name, 128, 44);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(c),
+                depthTest: false
+            }));
+            sp.scale.set(2, .5, 1);
+            sp.position.y = 2.6;
+            g.add(sp);
+            scene.add(g);
+            return {
+                g,
+                parts,
+                tx: 0,
+                ty: 0,
+                tz: 0,
+                yaw: 0,
+                pit: 0,
+                alive: true
+            }
+        }
+
+        function netHit(key, dmg) {
+            NET.dm[key] = (NET.dm[key] || 0) + dmg
+        }
+
+        function mpDie() {
+            hp = 0;
+            MP.rs = 3;
+            NET.dc++;
+            NET.lk = MP.lastAtk || '';
+            MP.lastAtk = '';
+            flashT = .5;
+            K.LMB = 0
+        }
+
+        function respawn() {
+            for (let i = 0; i < 60; i++) {
+                const x = (Math.random() - .5) * (A * 2 - 10),
+                    z = (Math.random() - .5) * (A * 2 - 10);
+                if (!blocked(x, z, 1.5) && Math.abs(z) > 5) {
+                    P.x = x;
+                    P.z = z;
+                    break
+                }
+            }
+            P.y = .2;
+            P.vy = 0;
+            hp = 100;
+            armor = 50;
+            ammo = W.map(w => [w.mag, w.res]);
+            reloading = 0;
+            fireCd = .5
+        }
+
+        function mpTop() {
+            return '連線對戰　房號 ' + MP.code + '　擊殺 ' + kills + '　死亡 ' + NET.dc + '　在線 ' + (1 + Object.keys(MP.av).length) + ' 人'
+        }
+
+        function netTick(dt) {
+            MP.t = (MP.t || 0) + dt;
+            if (MP.t < .05) return;
+            MP.t = 0;
+            MP.room.presence({
+                p: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), +P.yaw.toFixed(2), +P.pitch.toFixed(2)],
+                c: crouch,
+                a: MP.rs > 0 ? 0 : 1,
+                sc: NET.sc,
+                dm: {...NET.dm
+                },
+                dc: NET.dc,
+                lk: NET.lk,
+                k: kills,
+                n: MP.name
+            }).catch(() => {});
+            MP.sbT = (MP.sbT || 0) + .05;
+            if (MP.sbT > .5) {
+                MP.sbT = 0;
+                const rows = MP.room.peers().filter(p => p.isMe && p.sameTab || p.presence && p.presence.p).map(p => p.isMe ? [MP.name + '（你）', kills, NET.dc] : [String(p.presence.n || '玩家').slice(0, 12), p.presence.k | 0, p.presence.dc | 0]).sort((a, b) => b[1] - a[1]);
+                $('sb').textContent = rows.map(r => r[0] + '　' + r[1] + ' / ' + r[2]).join('\n')
+            }
+        }
+
+        function netSync(dt) {
+            const R = MP.room;
+            if (!R) return;
+            const ps = R.peers(),
+                me = ps.find(p => p.isMe && p.sameTab);
+            if (me) {
+                MP.pid = me.peer;
+                MP.key = 'p' + me.peer
+            }
+            const live = {};
+            for (const p of ps) {
+                if (p.isMe || !p.presence || !p.presence.p) continue;
+                const k = 'p' + p.peer,
+                    q = p.presence;
+                live[k] = 1;
+                let a = MP.av[k];
+                if (!a) {
+                    a = MP.av[k] = mkAvatar(k, Object.keys(MP.av).length, String(q.n || '玩家').slice(0, 12));
+                    MP.seen[k] = +((q.dm || {})[MP.key]) || 0;
+                    MP.dc[k] = q.dc | 0;
+                    MP.sc[k] = q.sc | 0;
+                    a.g.position.set(q.p[0], q.p[1], q.p[2])
+                }
+                a.tx = q.p[0];
+                a.ty = q.p[1];
+                a.tz = q.p[2];
+                a.yaw = q.p[3];
+                a.pit = q.p[4];
+                a.crouch = q.c;
+                a.alive = q.a !== 0;
+                const tot = +((q.dm || {})[MP.key]) || 0;
+                if (tot > MP.seen[k]) {
+                    const d = tot - MP.seen[k];
+                    MP.seen[k] = tot;
+                    if (run && MP.rs <= 0 && MP.key) {
+                        MP.lastAtk = p.peer;
+                        hurt(d, a.tx, a.tz)
+                    }
+                }
+                if ((q.dc | 0) > MP.dc[k]) {
+                    MP.dc[k] = q.dc | 0;
+                    if (q.lk && q.lk === MP.pid) kills++
+                }
+                if ((q.sc | 0) > MP.sc[k]) {
+                    MP.sc[k] = q.sc | 0;
+                    if (a.alive) {
+                        const o = new THREE.Vector3(a.tx, a.ty + 1.6, a.tz),
+                            cp = Math.cos(a.pit);
+                        tracer(o, o.clone().add(new THREE.Vector3(-Math.sin(a.yaw) * cp, Math.sin(a.pit), -Math.cos(a.yaw) * cp).multiplyScalar(40)), 0xffd27a, .05);
+                        snd(200, .06, 'sawtooth', .02)
+                    }
+                }
+            }
+            for (const k in MP.av) {
+                const a = MP.av[k];
+                if (!live[k]) {
+                    scene.remove(a.g);
+                    delete MP.av[k];
+                    continue
+                }
+                const g = a.g;
+                g.position.x = lerp(g.position.x, a.tx, 12 * dt);
+                g.position.y = lerp(g.position.y, a.ty, 12 * dt);
+                g.position.z = lerp(g.position.z, a.tz, 12 * dt);
+                g.rotation.y = a.yaw + Math.PI;
+                g.scale.y = a.crouch ? .75 : 1;
+                g.visible = a.alive
+            }
+        }
+        $('mp').onclick = e => e.stopPropagation();
+        $('mpb').onclick = () => {
+            $('mpp').style.display = 'block';
+            $('mpc').value = $('mpc').value || (curMap + 1) + Math.random().toString(36).slice(2, 6)
+        };
+        $('mpg').onclick = async() => {
+            const m = $('mpm');
+            m.textContent = '連線中…';
+            try {
+                const R = fbRoom();
+                if (!R) {
+                    m.textContent = '尚未設定 Firebase：請先把 firebaseConfig 貼進 index.html 的 FIREBASE_CONFIG。';
+                    return
+                }
+                let code = ($('mpc').value || 'room').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'room';
+                if (!/^[123]/.test(code)) code = (curMap + 1) + code;
+                code = code.slice(0, 8);
+                setMap(+code[0] - 1);
+                MP.room = await R.join('fps-' + code);
+                MP.code = code;
+                MP.name = ($('mpn').value.trim() || '玩家' + Math.floor(Math.random() * 900 + 100)).slice(0, 12);
+                NET.dm = {};
+                NET.dc = 0;
+                NET.sc = 0;
+                NET.lk = '';
+                MP.rs = 0;
+                MP.on = 1;
+                reset();
+                respawn();
+                $('mpb').style.display = 'none';
+                $('mpp').style.display = 'none';
+                $('mpl').style.display = 'inline-block';
+                begin()
+            } catch (e) {
+                m.textContent = '連線失敗：' + ((e && e.code) || e)
+            }
+        };
+        $('mpl').onclick = async() => {
+            try {
+                await MP.room.leave()
+            } catch (e) {}
+            MP.on = 0;
+            MP.room = null;
+            for (const k in MP.av) scene.remove(MP.av[k].g);
+            MP.av = {};
+            $('sb').textContent = '';
+            $('ban').textContent = '';
+            $('mpb').style.display = '';
+            $('mpl').style.display = 'none';
+            reset()
+        };
+        // ---------- 地圖 / 電腦強度 / 小地圖 ----------
+        const CC = [0xb3402e, 0x2e6fb3, 0x3f8f4a, 0xc8a020, 0x8a3ca8, 0x7a7f86];
+
+        function ramp(x, z, hx, hz, side, H, w) {
+            const n = Math.round(H / .5),
+                sh = H / n,
+                nn = SD[side],
+                tt = [-nn[1], nn[0]],
+                hn = side < 2 ? hx : hz;
+            for (let k = 0; k < n; k++) {
+                const d = hn + (k + .5) * .9;
+                addBox(x + nn[0] * d, z + nn[1] * d, Math.abs(nn[0]) * .9 + Math.abs(tt[0]) * w, Math.abs(nn[1]) * .9 + Math.abs(tt[1]) * w, 0, (n - k) * sh, 0xb4b8be, conc)
+            }
+        }
+
+        function clearMap() {
+            mapObjs.forEach(m => scene.remove(m));
+            mapObjs.length = 0;
+            solids.length = 4;
+            boxes.length = 0;
+            obs.length = 0
+        }
+
+        function mapDocks() {
+            let sd = 5;
+            const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+            [-48, -32, -16, 16, 32, 48].forEach(z => {
+                for (let x = -62; x <= 62; x += 8) {
+                    if (rn() < .3 || Math.abs(x) < 5) continue;
+                    const st = rn() < .25;
+                    addBox(x, z, 6, 2.4, 0, 2.6, CC[Math.floor(rn() * 6)], conc);
+                    if (st) addBox(x, z, 6, 2.4, 2.6, 5.2, CC[Math.floor(rn() * 6)], conc);
+                    else if (rn() < .3) ramp(x, z, 3, 1.2, z < 0 ? 2 : 3, 2.6, 2.2)
+                }
+            });
+            building(-52, 0, 16, 12, 0, 2, 3, 0xcfd6df);
+            building(52, 0, 16, 12, 1, 3, 2, 0xdfd6cf);
+            [
+                [-20, 0, .7, 6],
+                [20, 0, .7, 6],
+                [0, -9, 6, .7],
+                [0, 9, 6, .7]
+            ].forEach(([x, z, w, d]) => addBox(x, z, w, d, 0, 1, 0xa0a4aa, conc))
+        }
+
+        function mapArena() {
+            const S = 0xc9b690;
+            [
+                [-23, -40, 34, 2],
+                [23, -40, 34, 2],
+                [-23, 40, 34, 2],
+                [23, 40, 34, 2],
+                [-40, -23, 2, 34],
+                [-40, 23, 2, 34],
+                [40, -23, 2, 34],
+                [40, 23, 2, 34]
+            ].forEach(([x, z, w, d]) => addBox(x, z, w, d, 0, 5, S, conc));
+            [
+                [-32, -32, 8, 8, 0, 2, 1],
+                [32, -32, 8, 8, 1, 2, 0],
+                [-32, 32, 8, 8, 0, 3, 1],
+                [32, 32, 8, 8, 1, 3, 0],
+                [-58, -58, 10, 10, 0, 2, 1],
+                [58, -58, 10, 10, 1, 2, 0],
+                [-58, 58, 10, 10, 0, 3, 1],
+                [58, 58, 10, 10, 1, 3, 0]
+            ].forEach(([x, z, w, d, s, dr, wi]) => building(x, z, w, d, s, dr, wi, 0xd8c8a8));
+            [
+                [12, 0],
+                [-12, 0],
+                [0, 12],
+                [0, -12],
+                [9, 9],
+                [-9, 9],
+                [9, -9],
+                [-9, -9]
+            ].forEach(([x, z]) => addBox(x, z, 2, 2, 0, 6, 0xd8cfc0, conc));
+            [
+                [-20, -8, .7, 8],
+                [20, 8, .7, 8],
+                [8, -20, 8, .7],
+                [-8, 20, 8, .7]
+            ].forEach(([x, z, w, d]) => addBox(x, z, w, d, 0, 1, 0xa89878, conc));
+            [
+                [-52, -8, 1],
+                [52, 8, 1],
+                [-8, 52, 0],
+                [8, -52, 0],
+                [-60, 0, 1],
+                [60, 0, 1]
+            ].forEach(([x, z, r], i) => addBox(x, z, r ? 2.4 : 6, r ? 6 : 2.4, 0, 2.6, CC[i], conc));
+            forest(28, 23, (x, z) => Math.abs(x) > 46 || Math.abs(z) > 46)
+        }
+        const MAPS = [mapCity, mapDocks, mapArena],
+            GT = [0xffffff, 0xaebfd6, 0xe6d2a6],
+            FOG = [0xc9dcee, 0xb8c4d0, 0xe8d6b8],
+            MAPN = [
+                ['城鎮', '建築林立、屋頂可攀登，有道路與樹林'],
+                ['貨櫃碼頭', '貨櫃迷宮與倉庫，近距離交火'],
+                ['中央競技場', '城牆圍起的廣場，四角有高塔']
+            ];
+        let curMap = 0;
+
+        function setMap(i) {
+            clearMap();
+            MAPS[i]();
+            curMap = i;
+            gnd.material.color.set(GT[i]);
+            scene.fog.color.set(FOG[i]);
+            [...$('msel').children].forEach((c, j) => c.classList.toggle('on', j == i))
+        }
+        const DIFF = [{
+            n: '簡單',
+            d: '敵人少、慢、打不準',
+            cnt: .7,
+            alive: 3,
+            spd: .85,
+            acc: .6,
+            dmg: .7,
+            hp: .8,
+            cd: 1.4
+        }, {
+            n: '普通',
+            d: '標準難度',
+            cnt: 1,
+            alive: 5,
+            spd: 1,
+            acc: 1,
+            dmg: 1,
+            hp: 1,
+            cd: 1
+        }, {
+            n: '困難',
+            d: '敵人多、快、準、血厚',
+            cnt: 1.5,
+            alive: 8,
+            spd: 1.15,
+            acc: 1.4,
+            dmg: 1.3,
+            hp: 1.25,
+            cd: .7
+        }];
+        let DF = DIFF[1];
+
+        function cards(box, list, on, fn) {
+            list.forEach((it, i) => {
+                const b = document.createElement('button');
+                b.className = 'wc' + (i == on ? ' on' : '');
+                b.style.width = '170px';
+                b.innerHTML = '<b>' + it[0] + '</b><span>' + it[1] + '</span>';
+                b.onclick = e => {
+                    e.stopPropagation();
+                    [...box.children].forEach((c, j) => c.classList.toggle('on', j == i));
+                    fn(i)
+                };
+                box.appendChild(b)
+            })
+        }
+        cards($('msel'), MAPN, 0, i => {
+            setMap(i);
+            reset()
+        });
+        cards($('dsel'), DIFF.map(d => [d.n, d.d]), 1, i => {
+            DF = DIFF[i]
+        });
+        const mmc = $('mmc').getContext('2d');
+
+        function drawMini() {
+            const m = $('mm');
+            if (MP.on) {
+                m.style.display = 'none';
+                return
+            }
+            m.style.display = 'block';
+            const s = 80 / 60,
+                c = Math.cos(P.yaw),
+                sn = Math.sin(P.yaw);
+            mmc.setTransform(1, 0, 0, 1, 0, 0);
+            mmc.clearRect(0, 0, 160, 160);
+            mmc.setTransform(s * c, s * sn, -s * sn, s * c, 80 - s * (c * P.x - sn * P.z), 80 - s * (sn * P.x + c * P.z));
+            mmc.fillStyle = 'rgba(190,195,205,.8)';
+            for (const o of obs)
+                if (Math.abs(o[0] - P.x) < 75 && Math.abs(o[1] - P.z) < 75) mmc.fillRect(o[0] - o[2], o[1] - o[3], o[2] * 2, o[3] * 2);
+            mmc.strokeStyle = 'rgba(255,255,255,.5)';
+            mmc.lineWidth = 2 / s;
+            mmc.strokeRect(-A, -A, A * 2, A * 2);
+            mmc.fillStyle = '#ff4040';
+            for (const e of enemies) {
+                mmc.beginPath();
+                mmc.arc(e.g.position.x, e.g.position.z, (e.heavy ? 5 : 3.5) / s, 0, 6.283);
+                mmc.fill()
+            }
+            mmc.setTransform(1, 0, 0, 1, 0, 0);
+            mmc.fillStyle = '#00ffa0';
+            mmc.beginPath();
+            mmc.moveTo(80, 71);
+            mmc.lineTo(74, 87);
+            mmc.lineTo(86, 87);
+            mmc.fill()
+        }
+        // ---------- 手機觸控 ----------
+        const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+        if (TOUCH) {
+            free = true;
+            ren.setPixelRatio(1);
+            sun.shadow.mapSize.set(1024, 1024);
+            const tc = document.createElement('div');
+            document.body.appendChild(tc);
+            const NP = {
+                passive: false
+            };
+            const tl = document.createElement('div'),
+                tz = document.createElement('div');
+            tl.id = 'tl';
+            tz.id = 'tjz';
+            tc.appendChild(tl);
+            tc.appendChild(tz);
+            let lid = null,
+                lx = 0,
+                ly = 0;
+            tl.addEventListener('touchstart', e => {
+                e.preventDefault();
+                if (lid !== null) return;
+                const t = e.changedTouches[0];
+                lid = t.identifier;
+                lx = t.clientX;
+                ly = t.clientY
+            }, NP);
+            tl.addEventListener('touchmove', e => {
+                e.preventDefault();
+                for (const t of e.changedTouches)
+                    if (t.identifier === lid) {
+                        const s = .0045 * sensM * (scoped ? (W[cur].zoom || 55) / 90 : 1);
+                        if (run) {
+                            P.yaw -= (t.clientX - lx) * s;
+                            P.pitch = clamp(P.pitch - (t.clientY - ly) * s, -1.55, 1.55)
+                        }
+                        lx = t.clientX;
+                        ly = t.clientY
+                    }
+            }, NP);
+            const le = e => {
+                for (const t of e.changedTouches)
+                    if (t.identifier === lid) lid = null
+            };
+            tl.addEventListener('touchend', le);
+            tl.addEventListener('touchcancel', le);
+            const base = document.createElement('div'),
+                knob = document.createElement('div');
+            base.id = 'jb';
+            knob.id = 'jk';
+            base.appendChild(knob);
+            tc.appendChild(base);
+            let jid = null,
+                jx = 0,
+                jy = 0;
+            const jset = (vx, vy) => {
+                const m = Math.hypot(vx, vy);
+                K.KeyD = vx > .3;
+                K.KeyA = vx < -.3;
+                K.KeyW = vy < -.3;
+                K.KeyS = vy > .3;
+                K.ShiftLeft = m > .3 && m < .65 ? 1 : 0
+            };
+            tz.addEventListener('touchstart', e => {
+                e.preventDefault();
+                if (jid !== null) return;
+                const t = e.changedTouches[0];
+                jid = t.identifier;
+                jx = t.clientX;
+                jy = t.clientY;
+                base.style.cssText = 'display:block;left:' + (jx - 60) + 'px;top:' + (jy - 60) + 'px'
+            }, NP);
+            tz.addEventListener('touchmove', e => {
+                e.preventDefault();
+                for (const t of e.changedTouches)
+                    if (t.identifier === jid) {
+                        let dx = t.clientX - jx,
+                            dy = t.clientY - jy;
+                        const m = Math.hypot(dx, dy);
+                        if (m > 60) {
+                            dx *= 60 / m;
+                            dy *= 60 / m
+                        }
+                        knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+                        jset(dx / 60, dy / 60)
+                    }
+            }, NP);
+            const je = e => {
+                for (const t of e.changedTouches)
+                    if (t.identifier === jid) {
+                        jid = null;
+                        jset(0, 0);
+                        knob.style.transform = '';
+                        base.style.display = 'none'
+                    }
+            };
+            tz.addEventListener('touchend', je);
+            tz.addEventListener('touchcancel', je);
+            const mk = (id, txt, css, fn, hold) => {
+                const b = document.createElement('div');
+                b.className = 'tb';
+                b.id = id;
+                b.textContent = txt;
+                b.style.cssText = css;
+                b.addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (run) fn(1, b)
+                }, NP);
+                b.addEventListener('touchend', e => {
+                    e.preventDefault();
+                    if (hold) fn(0, b)
+                }, NP);
+                b.addEventListener('touchcancel', () => {
+                    if (hold) fn(0, b)
+                });
+                tc.appendChild(b)
+            };
+            mk('tf', '開火', 'right:24px;bottom:40px;width:88px;height:88px', d => {
+                K.LMB = d;
+                if (d) fireP = 1
+            }, 1);
+            mk('ta', '開鏡', 'right:128px;bottom:70px;width:64px;height:64px', (d, b) => {
+                K.RMB = K.RMB ? 0 : 1;
+                b.classList.toggle('on', !!K.RMB)
+            });
+            mk('tj', '跳', 'right:24px;bottom:150px;width:64px;height:64px', () => {
+                if (P.g) P.vy = 6.2
+            });
+            mk('tcr', '蹲', 'right:100px;bottom:150px;width:64px;height:64px', (d, b) => {
+                K.KeyC = K.KeyC ? 0 : 1;
+                b.classList.toggle('on', !!K.KeyC)
+            });
+            mk('tr', '換彈', 'right:200px;bottom:40px;width:60px;height:60px', () => startReload());
+            mk('tw', '換槍', 'right:200px;bottom:110px;width:56px;height:56px', () => {
+                cur = (cur + 1) % 3;
+                reloading = 0;
+                fireCd = .3;
+                bloom = 0
+            });
+            mk('tmenu', '☰', 'right:8px;top:8px;width:44px;height:44px', () => {
+                K.RMB = K.KeyC = K.LMB = 0;
+                ['ta', 'tcr'].forEach(i => $(i).classList.remove('on'));
+                pause()
+            });
+            const b0 = begin;
+            begin = function() {
+                b0();
+                try {
+                    const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+                    if (r && r.then) r.then(() => {
+                        try {
+                            screen.orientation.lock('landscape').catch(() => {})
+                        } catch (e) {}
+                    }).catch(() => {})
+                } catch (e) {}
+            };
+        }
+        requestAnimationFrame(frame);
+    </script>
+</body>
+
+</html>
